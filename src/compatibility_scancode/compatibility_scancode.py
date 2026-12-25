@@ -90,8 +90,9 @@ def validate_compat(ctx, param, value):
 @post_scan_impl
 class Compatibility(PostScanPlugin):
     """
-    Add the "license_compatibility" attribute to a resouce if it contains a
-    detected license key that is found in the license_policy.yml file
+    Add the "license_compatibility" attribute to each file resource: the
+    compatibility of its detected license expression with the outbound license
+    given with --license-compatibility, for the given usecase and provisioning.
     """
 
     resource_attributes = dict(license_compatibility=attr.ib(default=attr.Factory(dict)))
@@ -104,8 +105,9 @@ class Compatibility(PostScanPlugin):
             default=None,
             callback=validate_compat,
             type=click.STRING,
-            help='Load a License Policy file and apply it to the scan at the '
-                 'Resource level.',
+            help='Check the detected license expression of each file for '
+                 'compatibility with this outbound license (expression) of '
+                 'your component, for example GPL-3.0-or-later.',
             help_group=POST_SCAN_GROUP,
         ),
         PluggableCommandLineOption(('--license-compatibility-usecase',),
@@ -149,8 +151,7 @@ class Compatibility(PostScanPlugin):
 
     def process_codebase(self, codebase, license_compatibility, **kwargs):
         """
-        Populate a license_policy mapping with four attributes: license_key, label,
-        icon, and color_code at the File Resource level.
+        Populate the license_compatibility attribute at the File Resource level.
         """
 
         if not self.is_enabled(license_compatibility):
